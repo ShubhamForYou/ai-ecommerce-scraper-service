@@ -5,7 +5,6 @@ import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { BullModule } from '@nestjs/bullmq';
 import { ScraperModule } from './modules/scraper/scraper.module';
-import { ProductScrapingChainService } from './shared/chains/product-scraping-chain.service';
 
 @Module({
   imports: [
@@ -22,6 +21,6 @@ import { ProductScrapingChainService } from './shared/chains/product-scraping-ch
     ScraperModule,
   ],
   controllers: [AppController],
-  providers: [AppService, ProductScrapingChainService],
+  providers: [AppService],
 })
 export class AppModule {}
