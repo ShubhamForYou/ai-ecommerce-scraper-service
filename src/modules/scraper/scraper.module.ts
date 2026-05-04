@@ -8,6 +8,7 @@ import { FlipkartScraperStrategy } from '../../shared/scraping/strategies/flipka
 import { MeeshoScraperStrategy } from '../../shared/scraping/strategies/meesho-scraper.strategy.service';
 import { ScraperStrategyFactoryService } from '../../shared/scraping/scraper-strategy-factory.service';
 import { FocusedMarkdownBuilderService } from '../../shared/markdown/focused-markdown-builder.service';
+import { ProductExtractionLlmService } from '../../shared/llm/product-extraction-llm.service';
 @Module({
   providers: [
     ScraperService,
@@ -18,6 +19,7 @@ import { FocusedMarkdownBuilderService } from '../../shared/markdown/focused-mar
     FlipkartScraperStrategy,
     MeeshoScraperStrategy,
     FocusedMarkdownBuilderService,
+    ProductExtractionLlmService,
   ],
   controllers: [ScraperController],
 })

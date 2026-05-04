@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const BooleanWithNullDefaultFalse = z.preprocess(
+  (value) => value ?? false,
+  z.boolean(),
+);
+
 const GeneralOfferSchema = z.object({
   title: z.string(),
   description: z.string().nullable(),
@@ -59,8 +64,8 @@ export const ProductExtractionSchema = z.object({
     bestFor: z.string().nullable(),
     possibleConcerns: z.array(z.string()).default([]),
     valueForMoney: z.string().nullable(),
-    isBestSeller: z.boolean().default(false),
-    priceDropAlert: z.boolean().default(false),
+    isBestSeller: BooleanWithNullDefaultFalse,
+    priceDropAlert: BooleanWithNullDefaultFalse,
     trustScore: z.number().min(0).max(100).nullable(),
   }),
 });

@@ -1,98 +1,259 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# AI-Powered E-Commerce Scraping Microservice
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS-based microservice that extracts structured product data from e-commerce product pages using a **Markdown-first AI extraction pipeline**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Currently supports:
 
-## Description
+- Amazon
+- Flipkart
+- Meesho
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Overview
 
-```bash
-$ npm install
-```
+This service accepts a product page URL and returns structured JSON containing product details such as:
 
-## Compile and run the project
+- Product title
+- Price
+- Images
+- Ratings
+- Reviews
+- Specifications
+- Availability
+- Offers and deals
 
-```bash
-# development
-$ npm run start
+Instead of depending only on fragile DOM selectors, the system uses **Firecrawl** to convert product pages into clean markdown and then uses an **LLM** to extract structured data.
 
-# watch mode
-$ npm run start:dev
+---
 
-# production mode
-$ npm run start:prod
-```
+## Tech Stack
 
-## Run tests
+- **Backend:** NestJS, TypeScript
+- **Scraping / Rendering:** Firecrawl
+- **AI Extraction:** Groq + Llama 3.3 70B + Langchain 
+- **Validation:** Zod
+- **Architecture:** Strategy Pattern
 
-```bash
-# unit tests
-$ npm run test
+---
 
-# e2e tests
-$ npm run test:e2e
+## Features
 
-# test coverage
-$ npm run test:cov
-```
+- Platform detection from product URL
+- Separate scraping strategy for Amazon, Flipkart, and Meesho
+- Markdown-first extraction flow
+- Focused markdown cleanup before LLM processing
+- LLM-based structured JSON generation
+- Zod validation for safer API responses
+- Offer extraction support
+- Controlled error handling
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## How It Works
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+```txt
+Product URL
+   ↓
+Platform Detection
+   ↓
+Platform Scraping Strategy
+   ↓
+Firecrawl Markdown Extraction
+   ↓
+Focused Markdown Builder
+   ↓
+LLM Structured Extraction
+   ↓
+Zod Validation
+   ↓
+JSON Response
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+API Endpoint
+Extract Product Data
+POST /scraper/extract
+Request Body
+{
+  "url": "https://www.example.com/product-page-url"
+}
+Example Response
+{
+  "success": true,
+  "message": "Product extracted successfully",
+  "data": {
+    "platform": "MEESHO",
+    "url": "https://www.example.com/product-page-url",
+    "product": {
+      "title": "Example Product",
+      "brand": null,
+      "description": null,
+      "category": null,
+      "images": [],
+      "specifications": {}
+    },
+    "pricing": {
+      "currentPriceText": "₹999",
+      "currentPrice": 999,
+      "mrpText": "₹1,499",
+      "mrp": 1499,
+      "discountText": "33% off"
+    },
+    "rating": {
+      "ratingValue": "4.2",
+      "ratingCount": "1200",
+      "reviewCount": "350"
+    },
+    "availability": {
+      "inStock": true,
+      "text": "Available"
+    },
+    "offers": {
+      "coupons": [],
+      "bankOffers": [],
+      "generalOffers": []
+    }
+  }
+}
+Environment Variables
 
-## Resources
+Create a .env file in the root directory:
 
-Check out a few resources that may come in handy when working with NestJS:
+PORT=3000
+FIRECRAWL_API_KEY=your_firecrawl_api_key
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=llama-3.3-70b-versatile
+Run Locally
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Install dependencies:
 
-## Support
+npm install
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Start the development server:
 
-## Stay in touch
+npm run start:dev
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Test the API using Postman:
 
-## License
+```md
+POST http://localhost:3000/scraper
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Request body:
+
+{
+  "url": "https://www.example.com/product-page-url"
+}
+Project Structure
+src/
+├── scraper/
+│   ├── scraper.controller.ts
+│   ├── scraper.service.ts
+│   ├── strategies/
+│   │   ├── scraper-strategy.interface.ts
+│   │   ├── amazon-scraper.strategy.ts
+│   │   ├── flipkart-scraper.strategy.ts
+│   │   └── meesho-scraper.strategy.ts
+│   ├── firecrawl/
+│   │   └── firecrawl-client.service.ts
+│   ├── llm/
+│   │   └── product-extraction-llm.service.ts
+│   ├── markdown/
+│   │   └── focused-markdown-builder.service.ts
+│   ├── schemas/
+│   │   └── product-extraction.schema.ts
+│   └── utils/
+│       └── detect-platform.ts
+└── main.ts
+
+## Why This Architecture?
+
+E-commerce websites frequently change their DOM structure, class names, and page layouts.
+
+A traditional selector-based scraper can break quickly when a website changes its HTML structure. To reduce this dependency, this project uses a **Markdown-first AI extraction approach**.
+
+Firecrawl converts the product page into clean markdown, and the LLM extracts structured product data from that markdown.
+
+Platform-specific strategies are used for Amazon, Flipkart, and Meesho so each platform can have its own scraping configuration without making the main service messy.
+
+Zod validation is used because LLM output can be inconsistent. It helps ensure the API returns a predictable and safe response structure.
+
+Final Note
+
+This project focuses on building a clean, modular, AI-assisted scraping pipeline with practical backend engineering decisions.
+
+The current version proves the end-to-end extraction flow while keeping the architecture ready for scaling with queues, caching, persistence, and fallback extraction layers.
+
+
+## What Each Part Does
+
+### `scraper.controller.ts`
+
+Exposes the API endpoint for product extraction.
+
+It receives the product URL from the request body and passes it to the scraper service.
+
+### `scraper.service.ts`
+
+Handles the main orchestration flow:
+
+- Detects platform from URL
+- Selects the correct platform strategy
+- Scrapes markdown using Firecrawl
+- Builds focused markdown
+- Extracts structured product data using the LLM
+- Validates the response using Zod
+- Returns the final JSON response
+
+### `strategies/`
+
+Contains platform-specific scraping strategies.
+
+Each platform can have its own Firecrawl options, wait time, mobile/desktop configuration, and extraction behavior.
+
+This keeps Amazon, Flipkart, and Meesho logic separate and easier to maintain.
+
+### `firecrawl/`
+
+Contains Firecrawl integration logic.
+
+This service calls Firecrawl and converts e-commerce product pages into markdown.
+
+### `markdown/`
+
+Contains logic for cleaning and reducing noisy markdown.
+
+E-commerce pages usually contain navigation, ads, recommendations, footer links, and unrelated text. The focused markdown builder keeps only useful product-related sections before sending data to the LLM.
+
+### `llm/`
+
+Contains LLM extraction logic.
+
+The LLM receives focused markdown and converts it into structured product JSON.
+
+### `schemas/`
+
+Contains Zod validation schemas.
+
+Zod is used because LLM output can be inconsistent. Validation ensures the final API response follows a predictable structure.
+
+### `utils/`
+
+Contains helper logic such as platform detection from URL.
+
+## Future Improvements
+
+- Add BullMQ + Redis for async scraping jobs
+- Add Vision LLM fallback for banner/image-based offers
+- Add Redis caching for repeated product URLs
+- Add database storage for scrape history
+- Add observability for logs, latency, and failure tracking
+- Add retry and fallback strategy for failed scrapes
+- Add request tracking using scrape job IDs
+
+## Current Limitations
+
+- Some visual/banner-based offers may not appear in markdown.
+- Heavy dynamic pages may return incomplete data.
+- Async queue processing is not implemented yet.
+- Vision-based fallback is planned but not implemented yet.
+- Database persistence is not implemented yet.
